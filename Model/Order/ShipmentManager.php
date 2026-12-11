@@ -168,9 +168,16 @@ class ShipmentManager implements ShipmentManagerInterface
         Order $order
     ): Order {
         if ($order->hasShipments()) {
+            $mode = $this->helperData->getUpdateShipmentMode();
+            // Older Order Editor versions do not track SKU changes separately.
+            if ($mode === UpdateMode::MODE_UPDATE_ADD && method_exists($order, 'hasShipmentChanges')
+                && !$order->hasShipmentChanges()
+            ) {
+                return $order;
+            }
             $this->stockDebugLogger->open('ShipmentManager::updateShipmentsOnOrderEdit', [
                 'order_id' => (int)$order->getId(),
-                'mode'     => $this->helperData->getUpdateShipmentMode(),
+                'mode'     => $mode,
             ]);
             $itemsBySourceCode = [];
             foreach ($order->getShipmentsCollection() as $shipment) {
@@ -209,7 +216,7 @@ class ShipmentManager implements ShipmentManagerInterface
                 }
             }
 
-            switch ($this->helperData->getUpdateShipmentMode()) {
+            switch ($mode) {
                 case UpdateMode::MODE_UPDATE_ADD:
                     if (!$this->isOrderTotalIncreased($order)) {
                         $this->removeAllShipments($order);

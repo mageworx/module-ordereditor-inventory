@@ -174,6 +174,7 @@ class ShipmentManagerTest extends TestCase
     public function testModeAddWithOnlyIncreasedQtyDoesNotRemoveFirst(): void
     {
         $order = $this->createOrderForMode(UpdateMode::MODE_UPDATE_ADD);
+        $order->method('hasShipmentChanges')->willReturn(true);
         $order->method('hasItemsWithIncreasedQty')->willReturn(true);
         $order->method('hasAddedItems')->willReturn(false);
         $order->method('hasItemsWithDecreasedQty')->willReturn(false);
@@ -189,6 +190,7 @@ class ShipmentManagerTest extends TestCase
     public function testModeAddWithMixedChangesRemovesFirst(): void
     {
         $order = $this->createOrderForMode(UpdateMode::MODE_UPDATE_ADD);
+        $order->method('hasShipmentChanges')->willReturn(true);
         $order->method('hasItemsWithIncreasedQty')->willReturn(true);
         $order->method('hasAddedItems')->willReturn(false);
         $order->method('hasItemsWithDecreasedQty')->willReturn(true);
@@ -198,6 +200,21 @@ class ShipmentManagerTest extends TestCase
         $this->expectRemoveAllShipmentsCalls($order);
 
         $this->manager->updateShipmentsOnOrderEdit($order);
+    }
+
+    public function testModeAddWithOnlyFinancialChangesDoesNotLoadOrSaveShipments(): void
+    {
+        $order = $this->createMock(Order::class);
+        $order->method('hasShipments')->willReturn(true);
+        $order->method('hasShipmentChanges')->willReturn(false);
+        $this->helperData->method('getUpdateShipmentMode')->willReturn(UpdateMode::MODE_UPDATE_ADD);
+
+        $order->expects(self::never())->method('getShipmentsCollection');
+        $this->shipmentLoaderFactory->expects(self::never())->method('create');
+        $this->shipmentRepository->expects(self::never())->method('delete');
+        $this->stockQtyManager->expects(self::never())->method('cancelShipment');
+        $this->orderItemRepository->expects(self::never())->method('save');
+        self::assertSame($order, $this->manager->updateShipmentsOnOrderEdit($order));
     }
 
     /**
