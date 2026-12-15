@@ -12,13 +12,13 @@ use Magento\Framework\TestFramework\Unit\Helper\ObjectManager as ObjectManagerHe
 use Magento\Inventory\Model\SourceItem;
 use Magento\InventoryApi\Api\SourceItemsSaveInterface;
 use Magento\InventorySourceDeductionApi\Model\GetSourceItemBySourceCodeAndSku;
-use Magento\Sales\Api\Data\ShipmentExtensionInterface;
 use Magento\Sales\Api\OrderItemRepositoryInterface;
 use Magento\Sales\Model\Order\Item as OrderItem;
 use Magento\Sales\Model\Order\Shipment;
 use Magento\Sales\Model\Order\Shipment\Item as ShipmentItem;
 use MageWorx\OrderEditor\Model\Order\Item\Quantity\ItemQuantitiesResolver;
 use MageWorx\OrderEditorInventory\Model\Stock\ReturnProcessor\CancelShipmentProcessor;
+use MageWorx\OrderEditorInventory\Test\Unit\Stub\ShipmentSourceExtensionInterface;
 use PHPUnit\Framework\TestCase;
 
 class CancelShipmentTest extends TestCase
@@ -157,7 +157,7 @@ class CancelShipmentTest extends TestCase
 
     private function shipmentWithItem(string $sku, float $qty): Shipment
     {
-        $ext = $this->createMock(ShipmentExtensionInterface::class);
+        $ext = $this->createMock(ShipmentSourceExtensionInterface::class);
         $ext->method('getSourceCode')->willReturn('default');
 
         $item = $this->createMock(ShipmentItem::class);
@@ -190,7 +190,7 @@ class CancelShipmentTest extends TestCase
         $qtyBefore = 96.0;
         $sku       = 'WH12-XL-Purple';
 
-        $ext = $this->createMock(ShipmentExtensionInterface::class);
+        $ext = $this->createMock(ShipmentSourceExtensionInterface::class);
         $ext->method('getSourceCode')->willReturn('default');
 
         $shipmentItem = $this->createMock(ShipmentItem::class);

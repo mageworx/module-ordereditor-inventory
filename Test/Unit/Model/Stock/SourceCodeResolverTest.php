@@ -34,7 +34,9 @@ class SourceCodeResolverTest extends TestCase
         $resolver = $this->omHelper->getObject(SourceCodeResolver::class);
 
         $method = new \ReflectionMethod(SourceCodeResolver::class, 'isSourceUsable');
-        $method->setAccessible(true);
+        if (PHP_VERSION_ID < 80100) {
+            $method->setAccessible(true);
+        }
 
         self::assertSame(
             $expected,
